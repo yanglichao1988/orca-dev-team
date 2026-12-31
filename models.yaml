@@ -12,12 +12,11 @@ routes:
       agent: codex
       model_id: gpt-6.2-sol
       effort: medium
-    # 2026-12-28 飞书用户授权：Codex 额度不足时替代，限 assess-* 三项目及 gouwo-uni（策略白名单同步）。
-    - scenario: 额度不足替代（用户授权）
-      agent: antigravity
-      model_id: gemini-4-neon
+    - scenario: 额度不足替代（启用前核对派单授权）
+      agent: codebuddy
+      model_id: hy4std
       effort: high
-    - scenario: 额度不足末位候选（用户授权）
+    - scenario: 额度不足末位候选（启用前核对授权及默认模型）
       agent: qoder
       model_id: default
       effort: default
@@ -29,9 +28,9 @@ routes:
       model_id: default
       effort: default
     - scenario: 前端页面或 UI
-      agent: antigravity
-      model_id: gemini-4-carbon
-      effort: medium
+      agent: codebuddy
+      model_id: hy4std
+      effort: high
     - scenario: 复杂后端、事务、并发或跨仓重构
       agent: codex
       model_id: gpt-6.2-sol
@@ -39,8 +38,8 @@ routes:
 
   Verifier:
     - scenario: 质量风险评审
-      agent: antigravity
-      model_id: gemini-4-neon
+      agent: codebuddy
+      model_id: hy4std
       effort: high
     - scenario: 技术架构评审
       agent: codex

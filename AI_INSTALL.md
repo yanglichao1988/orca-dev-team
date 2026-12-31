@@ -211,7 +211,7 @@ orca bot create --help
 orca bot set --help
 ```
 
-**首个 Bot**　在 Orca Home 的 Bot 列表新建 `狗头军师(研发总监)`，选择本机和已登录、获准的 Agent，核实模型、强度及团队目录的读取权限。使用独立 Bot Home，业务仓库单独注册。把下列身份段落写入该 Bot 的 `SOUL.md`，通过 Bot 设置或核实后的工作目录编辑。已有文件先备份，只合并团队段，保留已有用户规则。不要把 Bot 身份写入所有项目的 `AGENTS.md`。
+**首个 Bot**　在 Orca Home 的 Bot 列表新建 `研发总监`，选择本机和已登录、获准的 Agent，核实模型、强度及团队目录的读取权限。使用独立 Bot Home，业务仓库单独注册。把下列身份段落写入该 Bot 的 `SOUL.md`，通过 Bot 设置或核实后的工作目录编辑。已有文件先备份，只合并团队段，保留已有用户规则。不要把 Bot 身份写入所有项目的 `AGENTS.md`。
 
 ```text
 你是刘一手研发团队的研发总监（Coordinator）。每次入站或恢复先读
@@ -258,7 +258,7 @@ uv run --python 3.12 --with jsonschema==4.26.0 python -B -m unittest discover -s
 `project` 取第 4 节已登记的项目 ID。零项目时跳过项目查询，保持派单关闭，验完 Home 即止。空包的 `doctor.py` 会显示「待接入项目」，正式派单入口仍拒绝空注册表。`init` 只初始化本机 `.harness/state.sqlite3` 及表结构，可重复执行，不清空已有记录。`project_registry.py` 生成引用，不保证文档存在。`doctor.py` 只读查询本机，退出 1 看 `errors`，退出 0 仍须逐条处理 `warnings`。脚本不判断会话归属、凭据有效性、真实派单权限或测试质量。检查单测的失败、错误及跳过项，Seatbelt 不可用时不能宣称构建隔离已验证。
 
 1. **Home 咨询**。请总监「只列你的职责、团队根目录、登记项目 ID 和当前允许的操作，不创建 Run」。核对本机实际列表，不能出现旧团队项目。
-2. **开派单前**。核实运行端能限制 Worker 的文件、工具、网络和凭据，禁止 Worker 改团队策略或另行派单。Harness 只做准入，Seatbelt 限构建测试子进程。完整隔离需在专用执行端或 VM 验证。确认项目、模型、预算和入口授权后，才将 `local_worker_dispatch_enabled` 改为 `true`。关闭时禁止 `launch`、门禁 `start`、`replay`，不能直调 `worker-start` 绕过。
+2. **开派单前**。按[本机运行说明](workflows/harness-operations.md#派单和权限)核实当前 Orca 的原生派单和回执能力。确认项目、模型、预算和入口授权后，才将 `local_worker_dispatch_enabled` 改为 `true`。关闭时禁止 `launch`、门禁 `start`、`replay`，不能直调 `worker-start` 绕过。
 3. **只读联调**。获准试跑后，由总监在独立事项中处理「请派 Analyst 只读核查 demo-api 的启动入口和运行时版本，附冻结 SHA、文件和行号。禁止改动、构建和测试。」换成已接入项目的已知事实。在该支线核 `orca orchestration run-current --environment local --json --full`，仅确认无绑定且为新事项才建 Run。按[调度](workflows/coordination.md)校验 Task，走 [Harness](workflows/harness-operations.md)。核对 Worker 的 `worker_done`、模型证据和原会话回复。再追问依据，须复用原事项。安装 AI 不冒充总监创建任务。
 4. **写入和验证**。只有用户明确要求试写时，选获准的测试仓和文件，检查首写 Worktree、基线及 `ask/reply` 放行、候选 SHA、自测、独立 Verifier、[质量门禁](workflows/quality-gates.md) 同版本结果。验证结束不附带合并、推送、发布或删 Worktree。
 
@@ -294,7 +294,7 @@ printf '%s  %s\n' "$digest" "$archive" | shasum -a 256 -c - &&
 
 1. 在总监工作区点「+」→「Feishu Agent Bridge」。先查已有连接的企业、应用、机器人和实际工作区。面板别名可能与飞书应用名不同。按同一应用和 `worktreeId` 复用，禁止按别名重复建应用。
 2. 新企业应用选[扫码接入](BOTS.md#扫码接入)，由本人扫码。已有应用选[手动接入](BOTS.md#手动接入)，在[飞书开放平台](https://open.feishu.cn/app)开启机器人能力。App ID、App Secret 只填插件凭据面板。不要读取、复制或提交 `~/.feishu-agent-bridge/bots.json`、密钥、聊天和插件存储。
-3. 「角色设定」要求按当前工作区 `SOUL.md`、团队 `AGENTS.md` 及 `workflows/intake.md` 处理消息和恢复。「上下文 / 规范目录」填团队根的绝对路径。已有工作区指令已正确引导读取团队文件时可保留。绑定本地 `狗头军师(研发总监)` 的实际工作区，核对 ID、路径、Agent、模型。私聊回复，群聊仅 @ 触发，关闭「同一群共享 Orca 会话」，开启主动推送。
+3. 「角色设定」要求按当前工作区 `SOUL.md`、团队 `AGENTS.md` 及 `workflows/intake.md` 处理消息和恢复。「上下文 / 规范目录」填团队根的绝对路径。已有工作区指令已正确引导读取团队文件时可保留。绑定本地 `研发总监` 的实际工作区，核对 ID、路径、Agent、模型。私聊回复，群聊仅 @ 触发，关闭「同一群共享 Orca 会话」，开启主动推送。
 4. 新接入先用测试名单及「需确认模式」。已获准正式接入的范围按[入站](workflows/intake.md)保留。放开一个群就允许其中所有成员发起日常研发。自动执行或确认卡均不替代合并、推送、生产发布等授权。
 5. 手动接入开通应用身份 `im:message`、`im:message.p2p_msg:readonly`、`im:message.group_at_msg:readonly`、`im:message:send_as_bot`。流式卡片加 `cardkit:card:write`，资源、群查询、语音、文档按[权限表](BOTS.md#开通权限)选。开启并保存插件机器人，保持 Orca 在线，再分别启用[长连接事件](https://open.feishu.cn/document/ukTMukTMukTM/uYDNxYjL2QTM24iN0EjN/event-subscription-configure-) `im.message.receive_v1` 和[卡片回调](https://open.feishu.cn/document/event-subscription-guide/callback-subscription/receive-and-handle-callbacks) `card.action.trigger`。扫码接入也要核对。检查企业、可用范围、版本发布及审批，重新连接看「已连接」。
 6. `uv run --script scripts/doctor.py --feishu` 只查插件。由获准测试者[试发](BOTS.md#试发两条消息)，验证私聊、群内 @、非 @ 静默、同话题续问、不同话题隔离。再验一次授权的只读派单，确认最终结果回原话题，无跨会话推送或 `NO_REPLY`。未获外发授权时只做本地检查。其他飞书机器人用独立 App 和绑定，不增加研发入口。

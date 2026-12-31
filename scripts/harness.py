@@ -248,7 +248,7 @@ def project_policy(policy, project):
 
 def require_local_dispatch(policy):
     require(policy.get("local_worker_dispatch_enabled") is True,
-            "团队本机 Worker 派单已暂停，等待隔离执行端验证和放行")
+            "团队本机 Worker 派单已暂停，等待恢复授权")
 
 
 def placement(orca, args, spec):

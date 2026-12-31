@@ -29,7 +29,7 @@ from project_registry import read_registry
 from validate import load_validators, read_json
 
 
-DIRECTOR = "狗头军师(研发总监)"
+DIRECTOR = "研发总监"
 BRIDGE = "local.feishu-agent-bridge"
 BRIDGE_HASH = "516399828f2589a535ee583dcd96d93f1429cd5ed8ecaddfd7fcb3e8553d895e"
 
@@ -57,8 +57,20 @@ def check_state(report):
         report["warnings"].append(f"未结派单 {sum(counts.values())}，写锁 {locks}，先核对原事项，保留状态")
 
 
-def check_routes(policy, installed, catalog, report):
+def check_routes(policy, installed, report):
     routes = yaml.safe_load((ROOT / "models.yaml").read_text(encoding="utf-8"))["routes"]
+    catalog = {}
+    if installed is not None:
+        explicit_agents = {route["agent"] for choices in routes.values() for route in choices
+                           if route["model_id"] != "default"}
+        for agent in sorted(explicit_agents & installed):
+            try:
+                models = orca("agent", "models", "--agent", agent)["models"]
+            except (ValueError, subprocess.TimeoutExpired):
+                report["warnings"].append(f"{agent} 模型目录不可用，显式路由未核实")
+                continue
+            for model in models:
+                catalog[agent, model["id"]] = {effort["value"] for effort in model.get("efforts") or []}
     if not routes.get("Coordinator"):
         report["errors"].append("缺少 Coordinator 路由")
     if not policy["projects"]:
@@ -76,7 +88,7 @@ def check_routes(policy, installed, catalog, report):
             elif model == "default":
                 report["warnings"].append(f"{role}/{agent} 默认模型和强度须另核")
                 available.add(agent)
-            elif catalog is not None and ((agent, model) not in catalog or
+            elif installed is not None and ((agent, model) not in catalog or
                     (effort != "default" and effort not in catalog[agent, model])):
                 report["warnings"].append(f"{role}/{agent}/{model}/{effort} 未在当前目录确认")
             else:
@@ -186,7 +198,7 @@ def main():
             registry, policy = read_registry(), harness.read_policy()
         ZoneInfo(policy["budgets"]["timezone"])
         report.update(projects=list(registry), dispatch_enabled=policy["local_worker_dispatch_enabled"])
-        installed = catalog = None
+        installed = None
         if not args.files_only:
             if sys.platform != "darwin":
                 raise ValueError("运行端检查仅支持 macOS")
@@ -208,14 +220,7 @@ def main():
                 report["warnings"].append("未发现本机 Agent，不能启动 Worker")
             if registry:
                 check_repos(registry, policy, report)
-                catalog = {}
-                if installed:
-                    try:
-                        catalog = {(a["agent"], m["id"]): {e["value"] for e in m.get("efforts") or []}
-                                   for a in orca("agent", "models") for m in a["models"]}
-                    except (ValueError, subprocess.TimeoutExpired):
-                        report["warnings"].append("模型目录不可用，显式路由未核实，默认值需另核")
-        check_routes(policy, installed, catalog, report)
+        check_routes(policy, installed, report)
         if args.feishu:
             check_bridge(report)
         if args.qmd:

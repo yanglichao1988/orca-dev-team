@@ -2,7 +2,7 @@
 
 ## 派单和权限
 
-**`local_worker_dispatch_enabled: false` 时禁用 `launch`、门禁 `start`、`replay`，禁止改走原生派单。** 可巡检、查状态、门禁 `check`。恢复前须验证 Worker 权限隔离、入口约束并获放行。
+**`local_worker_dispatch_enabled: false` 时禁用 `launch`、门禁 `start`、`replay`，禁止改走原生派单。** 可巡检、查状态、门禁 `check`。恢复前核对暂停原因、入口可用性和授权。
 
 Coordinator [校验 Task](coordination.md#建单与收件)，核[策略](../policies/harness.json)白名单（项目、角色、类型、Repo、Agent、本地运行端）和[模型授权](#模型核验与变更授权)。本 Run 实现或修复候选的代码评审、独立测试、合并走[质量门禁](quality-gates.md)。其余已有 Task 按复用或首写二选一。
 
@@ -16,7 +16,7 @@ uv run --script "$harness" launch --run "$run_id" --task "$first_write_task" --a
 
 - 首写锁 Repo 和基线，显式跳过未核实 setup。[核对绑定](coordination.md#规划和基线)后才放行。复用传 Task 的完整 Worktree ID。
 - 验收构建和测试用 macOS Seatbelt 隔离。源码只读，仅临时目录和获批输出可写，默认断网，不继承凭据。工具及离线缓存按 Repo 的 `validation` 配置。
-- 本机入口只验准入，直调 CLI 或改策略可绕过。Worker 工具、文件和凭据隔离须另行注册并验证独立 VM 或执行端。
+- 日常只读任务使用当前 Orca 的本机原生 Worker。`read_only` 表示 Task 的授权范围。Worker 使用当前 Orca 和 Agent 的权限配置，Harness 负责派单准入。Coordinator 在原 Run 校验原生 `worker_done` 并回原会话。
 
 ## 模型核验与变更授权
 

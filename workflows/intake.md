@@ -1,6 +1,6 @@
 # 研发入口（Orca、飞书）
 
-[Coordinator](../roles/coordinator.md) 统一协调。唯一外部入口为 Feishu Agent Bridge（local.feishu-agent-bridge）的「狗头军师」，绑定本机「狗头军师(研发总监)」工作区。由插件接收消息、管理会话和回复。旧监听器及 Webhook 不再接入。
+[Coordinator](../roles/coordinator.md) 统一协调。唯一外部入口为本机 Feishu Agent Bridge（`local.feishu-agent-bridge`）绑定到「研发总监」的飞书应用，本机飞书显示为「任务系统接单」。以企业、应用及工作区绑定确认入口。由插件接收消息、管理会话和回复。旧监听器及 Webhook 不再接入。
 
 ## 事项路由
 

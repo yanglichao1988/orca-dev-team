@@ -187,7 +187,7 @@ uv run --script scripts/doctor.py
 uv run --python 3.12 --with jsonschema==4.26.0 python -B -m unittest discover -s evaluations
 ```
 
-确认初始化输出指向 `.harness/state.sqlite3`，策略只列出本机项目。测试通过后，核实 Worker 的工具、文件和凭据隔离、入口约束及用户授权。Harness 负责派单准入，Seatbelt 约束构建和测试子进程。完整 Worker 隔离需在独立执行端或 VM 上验证。
+确认初始化输出指向 `.harness/state.sqlite3`，策略只列出本机项目。测试通过后，按[本机运行说明](workflows/harness-operations.md#派单和权限)核实原生派单入口、模型、回执及用户授权。Harness 负责派单准入，Seatbelt 约束构建和测试子进程。
 
 获放行后将 `local_worker_dispatch_enabled` 改为 `true`。用[精简使用说明](#精简使用说明)的只读示例试跑，核对原支线、Run、Task、Worker 回执及实际模型。确认分析结果有源码依据，再按授权扩展到开发和验证。
 
@@ -207,7 +207,7 @@ uv run --python 3.12 --with jsonschema==4.26.0 python -B -m unittest discover -s
 | 未登记项目或仓库不一致 | 对照 `orca repo list --json`、注册表和策略，逐项核对项目 ID、UUID、路径及基线。 |
 | Agent 未获授权 | 核实目标项目和角色的白名单、任务类型、运行端以及当前授权。 |
 | 模型不可用 | 在实际执行端重新查询模型目录，按[切换本机模型](#切换本机模型)处理。 |
-| 派单关闭 | 只做巡检、状态查询及门禁检查。恢复前按验收步骤核实隔离和授权。 |
+| 派单关闭 | 只做巡检、状态查询及门禁检查。恢复前核对暂停原因、入口可用性和授权。 |
 | 启动超时或退出状态不明 | 保留本地状态和写锁，由 Coordinator 按[恢复流程](workflows/harness-operations.md)核对原请求和 Dispatch，避免重复启动。 |
 
 本机配置含路径、权限和审批信息，提交前检查 `git diff`。凭据和 `.harness/` 运行数据留在本机。
